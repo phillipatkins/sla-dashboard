@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="30">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLA Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+
+    .topbar {
+      background: #1a1d27;
+      border-bottom: 1px solid #2d3148;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; color: #f1f5f9; }
+    .topbar .meta { font-size: 12px; color: #64748b; }
+
+    .badges { display: flex; gap: 10px; }
+    .badge {
+      padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    }
+    .badge.red   { background: #7f1d1d; color: #fca5a5; }
+    .badge.amber { background: #78350f; color: #fcd34d; }
+    .badge.blue  { background: #1e3a5f; color: #93c5fd; }
+
+    .layout { display: flex; height: calc(100vh - 57px); }
+
+    .main { flex: 1; overflow-y: auto; padding: 20px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; padding: 8px 12px; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      color: #64748b; border-bottom: 1px solid #2d3148;
+    }
+    tr.ticket { border-bottom: 1px solid #1e2235; transition: background 0.1s; }
+    tr.ticket:hover { background: #1a1d27; }
+    td { padding: 10px 12px; font-size: 13px; vertical-align: middle; }
+
+    .prio {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: 11px; font-weight: 700; min-width: 28px; text-align: center;
+    }
+    .P1 { background: #7f1d1d; color: #fca5a5; }
+    .P2 { background: #78350f; color: #fcd34d; }
+    .P3 { background: #1e3a5f; color: #93c5fd; }
+    .P4 { background: #1e2d1e; color: #86efac; }
+
+    .time-cell { font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .breached { color: #f87171; }
+    .critical { color: #fb923c; }
+    .warning  { color: #fbbf24; }
+    .ok       { color: #4ade80; }
+
+    .row-breached { background: rgba(248, 113, 113, 0.06); }
+    .row-critical { background: rgba(251, 146, 60, 0.05); }
+    .row-warning  { background: rgba(251, 191, 36, 0.04); }
+
+    .ticket-id { color: #64748b; font-size: 12px; font-family: monospace; }
+    .ticket-title { color: #e2e8f0; }
+    .assignee { color: #94a3b8; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px; background: #1a1d27; border-left: 1px solid #2d3148;
+      padding: 20px 16px; overflow-y: auto;
+    }
+    .sidebar h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 14px; }
+
+    .analyst-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid #1e2235; font-size: 13px;
+    }
+    .analyst-row:last-child { border-bottom: none; }
+    .analyst-name { color: #e2e8f0; }
+    .analyst-count {
+      font-weight: 700; padding: 2px 8px; border-radius: 12px;
+      font-size: 12px; background: #2d3148; color: #94a3b8;
+    }
+    .analyst-count.busy { background: #7f1d1d; color: #fca5a5; }
+
+    .sidebar-divider { margin: 16px 0; border: none; border-top: 1px solid #2d3148; }
+    .sidebar-stat { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+    .sidebar-stat span { color: #e2e8f0; font-weight: 600; }
+
+    .section-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+      color: #64748b; padding: 8px 0 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>SLA Dashboard</h1>
+  <div class="badges">
+    {% if breached > 0 %}
+    <span class="badge red">{{ breached }} BREACHED</span>
+    {% endif %}
+    {% if critical > 0 %}
+    <span class="badge amber">{{ critical }} CRITICAL</span>
+    {% endif %}
+    <span class="badge blue">{{ total }} OPEN</span>
+  </div>
+  <div class="meta">Last updated {{ last_updated }} &nbsp;·&nbsp; auto-refreshes every 30s</div>
+</div>
+
+<div class="layout">
+  <div class="main">
+    {% if tickets %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Priority</th>
+          <th>Assignee</th>
+          <th>Time Remaining</th>
+          <th>Opened</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr class="ticket row-{{ t.status_class }}">
+          <td class="ticket-id">{{ t.id }}</td>
+          <td class="ticket-title">{{ t.title }}</td>
+          <td><span class="prio {{ t.priority }}">{{ t.priority }}</span></td>
+          <td class="assignee">{{ t.assignee }}</td>
+          <td class="time-cell {{ t.status_class }}">{{ t.time_display }}</td>
+          <td class="assignee">{{ t.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#64748b; margin-top:40px; text-align:center">No open tickets found.</p>
+    {% endif %}
+  </div>
+
+  <div class="sidebar">
+    <h2>Analyst Workload</h2>
+    {% for analyst, count in workload %}
+    <div class="analyst-row">
+      <span class="analyst-name">{{ analyst }}</span>
+      <span class="analyst-count {% if count >= 5 %}busy{% endif %}">{{ count }}</span>
+    </div>
+    {% endfor %}
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-stat">Total open: <span>{{ total }}</span></div>
+    <div class="sidebar-stat">Breached: <span style="color:#f87171">{{ breached }}</span></div>
+    <div class="sidebar-stat">Critical: <span style="color:#fb923c">{{ critical }}</span></div>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-stat" style="font-size:10px; line-height:1.6">
+      P1 = 1h &nbsp; P2 = 4h<br>
+      P3 = 8h &nbsp; P4 = 24h
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

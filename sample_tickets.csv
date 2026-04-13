@@ -1,0 +1,21 @@
+id,title,priority,assignee,created_at,status
+TKT-1001,Production server down — all users affected,P1,Sarah,2026-04-13 21:21:28,Open
+TKT-1002,Network outage across all floors,P1,Marcus,2026-04-13 21:44:28,Open
+TKT-1003,Database unreachable — application down,P1,James,2026-04-13 22:16:28,Open
+TKT-1004,Shared drive inaccessible for Finance team,P2,Sarah,2026-04-13 18:16:28,Open
+TKT-1005,Printer queue stuck on 2nd floor,P2,James,2026-04-13 19:06:28,Open
+TKT-1006,Teams calls dropping for 3 users,P2,Marcus,2026-04-13 19:36:28,Open
+TKT-1007,CRM login failures across sales team,P2,Priya,2026-04-13 20:36:28,Open
+TKT-1008,Slow network on Level 3,P2,Tom,2026-04-13 21:36:28,Open
+TKT-1009,Password reset not sending emails,P2,Sarah,2026-04-13 22:06:28,Open
+TKT-1010,Excel crashing on open for one user,P3,Sarah,2026-04-13 12:36:28,Open
+TKT-1011,Outlook signature missing after update,P3,James,2026-04-13 15:06:28,Open
+TKT-1012,Monitor resolution incorrect,P3,Marcus,2026-04-13 17:36:28,Open
+TKT-1013,OneDrive sync paused,P3,Priya,2026-04-13 19:16:28,Open
+TKT-1014,Bluetooth keyboard not pairing,P3,Tom,2026-04-13 20:56:28,Open
+TKT-1015,Webcam not detected in Teams,P3,Sarah,2026-04-13 21:46:28,Open
+TKT-1016,Desktop icons rearranging after reboot,P3,James,2026-04-13 22:06:28,Open
+TKT-1017,Request for new software installation,P4,Sarah,2026-04-12 21:36:28,Open
+TKT-1018,Move old files to archive folder,P4,James,2026-04-13 02:36:28,Open
+TKT-1019,Setup second monitor for user,P4,Marcus,2026-04-13 09:16:28,Open
+TKT-1020,Update user display name in AD,P4,Priya,2026-04-13 15:56:28,Open
